@@ -1,0 +1,80 @@
+# Releases your mod. To run it: Actions > Release > Run workflow.
+# It builds the mod's ZIP and the release mod.json, publishes a release with
+# both files, and runs the mod list's checks on it.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version in mod/mod.json, such as 0.1.0
+        required: true
+
+# Only what making a release in this repository needs.
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Check it's your own mod
+        run: |
+          if grep -q '"id": *"my-mod"' mod/mod.json; then
+            echo "::error::mod/mod.json is still the starter's example. Put your own mod.json and main.gd in the mod folder: the files themselves, not a folder that holds them."
+            exit 1
+          fi
+
+      - name: Build the ZIP and the release mod.json
+        run: python3 tools/release.py --tag "$VERSION"
+
+      - name: Get Cartouche, for its checks
+        env:
+          # A fixed release and its SHA-256: change both together.
+          CARTOUCHE_VERSION: "1.2.2"
+          CARTOUCHE_SHA256: "5a73eff8da9c50adf1c8bdc80287344233e64771175c0cae455ffcbdc74d6c0f"
+        run: |
+          curl --fail --location --silent --show-error --output cartouche \
+            "https://github.com/thekannen/cartouche/releases/download/v${CARTOUCHE_VERSION}/cartouche-linux-x64"
+          echo "${CARTOUCHE_SHA256}  cartouche" | sha256sum --check --strict
+          chmod +x cartouche
+
+      - name: Check the mod folder
+        run: |
+          if ! ./cartouche validate mod > checked.txt 2>&1; then
+            sed 's/^/::error::/' checked.txt
+            exit 1
+          fi
+          cat checked.txt
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" --silent 2>/dev/null; then
+            echo "::error::Version $VERSION is already released. Give mod/mod.json a higher version, then run this again with that version."
+            exit 1
+          fi
+          gh release create "$VERSION" dist/*.zip dist/mod.json \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+
+      # The same checks as the mod list's, on what was just published. GitHub
+      # can take a moment to serve a new release, so it tries three times.
+      - name: Check the release for the mod list
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          for try in 1 2 3; do
+            ./cartouche check-listing "$GITHUB_REPOSITORY" > checked.txt 2>&1 && { cat checked.txt; exit 0; }
+            [ "$try" = 3 ] || sleep 10
+          done
+          echo "::error::Version $VERSION is released, but the mod list would refuse it:"
+          sed 's/^/::error::/' checked.txt
+          exit 1

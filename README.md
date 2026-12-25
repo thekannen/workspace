@@ -21,6 +21,8 @@ tree lists show more columns as they get more room, and never fewer than three.
 
 The mod remembers the width for next time.
 
+More help is in the [Workspace docs](https://knownframe.com/workspace/docs/).
+
 ## What it touches
 
 - **Network:** nothing. It uses no online services.
@@ -33,6 +35,14 @@ The mod remembers the width for next time.
 
 Wonderdraft 1.1.8.2. Tested on Windows. Not tested on macOS or Linux, or with
 other skins or interface scales.
+
+## Making your own mod
+
+Workspace is one short file, [mod/main.gd](mod/main.gd). [examples/undo-demo](examples/undo-demo/main.gd) is a second small
+mod that does what this one doesn't: a panel with a slider and a button, and a symbol placed as one undo step. It isn't part
+of the release. To try it, use the Developer page in Cartouche.
+
+The [guide to writing mods](https://knownframe.com/cartouche/docs/writing-mods/) covers the rest.
 
 ## Licence
 

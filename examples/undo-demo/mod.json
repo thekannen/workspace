@@ -1,0 +1,8 @@
+{
+  "app": "wonderdraft",
+  "id": "undo-demo",
+  "name": "Undo demo",
+  "version": "0.1.0",
+  "entry": "main.gd",
+  "supported_wonderdraft": ["1.1.8.2"]
+}

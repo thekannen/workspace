@@ -1,9 +1,8 @@
 {
   "app": "wonderdraft",
-  "id": "my-mod",
-  "name": "My Mod",
+  "id": "workspace",
+  "name": "Workspace",
   "version": "0.1.0",
   "entry": "main.gd",
-  "supported_wonderdraft": ["1.1.8.2"],
-  "icon": "icon.png"
+  "supported_wonderdraft": ["1.1.8.2"]
 }

@@ -1,36 +1,52 @@
 extends Node
-# A small mod with a settings panel. Lines that start with # are notes for
-# people; Wonderdraft skips them. Keep the tabs at the start of the lines.
 
-var _panel = null
-var _greeting = null
+const SIDE = "/root/Editor/VBoxContainer/HBoxContainer/Contextual_Panel"
+var _file = ""
+var _width = 0.0
 
 
-# Cartouche calls this once, each time Wonderdraft starts.
 func _cartouche_init(info):
-	# The panel: a name for the code, the title people see, and no icon of its
-	# own (null), so it uses the icon in mod.json.
-	_panel = Cartouche.CreateModTool(self, "main", "My Mod", null)
-	if _panel == null:
+	_file = info["data_dir"] + "/width.json"
+	var f = File.new()
+	if f.open(_file, File.READ) == OK:
+		var saved = parse_json(f.get_as_text())
+		if typeof(saved) == TYPE_REAL:
+			_width = saved
+
+
+func _process(delta):
+	if not has_node(SIDE):
 		return
+	var side = get_node(SIDE)
+	# Wonderdraft rebuilds its editor when a map opens, and the grip goes with it.
+	if not side.get_parent().has_node("Workspace_Grip"):
+		_add_grip(side)
+	side.get_parent().get_node("Workspace_Grip").visible = side.visible
+	side.rect_min_size.x = _width
 
-	# Its controls, from top to bottom. "who" and "loud" are ids: Cartouche
-	# remembers the value of each control that has one.
-	_panel.CreateNote("Type a name and press the button.")
-	_panel.CreateLineEdit("who", "", "Your name")
-	_panel.CreateCheckButton("Say it loudly", "loud", false)
-	var button = _panel.CreateButton("Say hello", null)
-	button.connect("pressed", self, "_on_say_hello")
-	_greeting = _panel.CreateLabel("")
+	# Fill the extra room with more symbols. Each one is about 72 pixels wide.
+	var symbols = side.sprite_panel.container
+	var columns = max(3, int((_width - 45) / 72))
+	if symbols.columns != columns:
+		symbols.columns = columns
 
 
-# Runs when the button is pressed.
-func _on_say_hello():
-	# Get gives null until the user has changed that control.
-	var who = _panel.Get("who")
-	if who == null or who == "":
-		who = "map"
-	var text = "Hello, " + who + "!"
-	if _panel.Get("loud"):
-		text = text.to_upper()
-	_greeting.text = text
+func _add_grip(side):
+	var grip = ColorRect.new()
+	grip.name = "Workspace_Grip"
+	grip.color = Color(1, 1, 1, 0.15)
+	grip.rect_min_size.x = 10
+	grip.mouse_default_cursor_shape = Control.CURSOR_HSIZE
+	grip.connect("gui_input", self, "_on_grip_input", [side])
+	side.get_parent().add_child(grip)
+	side.get_parent().move_child(grip, side.get_index())
+
+
+func _on_grip_input(event, side):
+	if event is InputEventMouseMotion and event.button_mask & BUTTON_MASK_LEFT:
+		var right_edge = side.rect_global_position.x + side.rect_size.x
+		_width = clamp(right_edge - event.global_position.x, 0, 800)
+	elif event is InputEventMouseButton and not event.pressed:
+		var f = File.new()
+		if f.open(_file, File.WRITE) == OK:
+			f.store_string(to_json(_width))

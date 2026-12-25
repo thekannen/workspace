@@ -1,14 +1,6 @@
-# YOUR MOD'S NAME
+# Workspace
 
-> **New here?** This is a starter for a Wonderdraft mod. Sign in to
-> GitHub, press **Use this template** to make your own copy, then follow
-> [Sharing your mod](https://knownframe.com/cartouche/docs/mods/sharing/).
-> Never made a mod? Begin with
-> [Your first mod](https://knownframe.com/cartouche/docs/mods/your-first-mod/).
-> In your copy, replace the words in CAPITALS, make the rest true for your
-> mod, and delete this note.
-
-ONE SENTENCE ON WHAT YOUR MOD DOES. A mod for Wonderdraft, run by
+Drag the edge of Wonderdraft's side panel to make it wider, and see more symbols at once. A mod for Wonderdraft, run by
 [Cartouche](https://github.com/thekannen/cartouche), a free mod manager.
 
 This mod is free and unofficial. It is not made, sponsored or endorsed by the
@@ -18,24 +10,29 @@ makers of Wonderdraft.
 
 1. Install [Cartouche](https://knownframe.com/cartouche/docs/getting-started/).
 2. In Cartouche, choose **Install Mod…** and paste this address:
-   `https://github.com/YOUR-GITHUB-NAME/YOUR-REPOSITORY/releases/latest/download/mod.json`
+   `https://github.com/thekannen/workspace/releases/latest/download/mod.json`
 3. Turn the mod on, then start Wonderdraft.
 
 ## Use
 
-HOW TO USE IT: WHERE TO CLICK, AND WHAT HAPPENS.
+Open a map. There is a thin strip along the left edge of the side panel. Drag
+it left to make the panel wider, or right to make it narrower. The symbol and
+tree lists show more columns as they get more room, and never fewer than three.
+
+The mod remembers the width for next time.
 
 ## What it touches
 
 - **Network:** nothing. It uses no online services.
 - **Accounts:** none needed.
-- **Files:** its settings, which Cartouche keeps in the mod's own data folder.
-  Nothing else.
+- **Files:** one small file with the panel's width, in the mod's own data
+  folder. Nothing else.
 - **Your map:** it doesn't change your map.
 
 ## Supported versions
 
-Wonderdraft 1.1.8.2. (THE SAME VERSIONS AS IN YOUR mod.json.)
+Wonderdraft 1.1.8.2. Tested on Windows. Not tested on macOS or Linux, or with
+other skins or interface scales.
 
 ## Licence
 
